@@ -9,6 +9,12 @@ from asteroid import Asteroid
 from asteroidfield import AsteroidField
 from shot import Shot
 
+#TODO: Add life display in right corner
+#TODO: Add score (asteroids destroyed/time alive)
+#TODO: Add item drops (extra life)
+#TODO: Add game over screen with final score
+#TODO: Add final leaderboard saved to log (?)
+
 def main():
     print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
     print(f"Screen width: {SCREEN_WIDTH}")
@@ -34,7 +40,6 @@ def main():
 
     while True:
             log_state()
-
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     return
@@ -48,8 +53,11 @@ def main():
                           shot.kill()
                 if asteroid.collides_with(player):
                     log_event("player_hit")
-                    print("Game over!")
-                    sys.exit()
+                    if player.lives <= 0:
+                        print("Game over!")
+                        sys.exit()
+                    player.take_damage()
+                    print(f"{player.lives} left.")
 
             screen.fill("black")
             for drawing in drawable:

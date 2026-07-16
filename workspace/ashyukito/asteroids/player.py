@@ -7,12 +7,15 @@ from constants import PLAYER_SPEED
 from constants import LINE_WIDTH
 from constants import PLAYER_SHOOT_SPEED
 from constants import PLAYER_SHOOT_COOLDOWN_SECONDS
+from constants import PLAYER_COOLDOWN_BETWEEN_DAMAGE
 
 class Player(CircleShape):
     def __init__(self, x, y):
         super().__init__(x, y, radius= PLAYER_RADIUS)
         self.rotation = 0
         self.shot_cooldown = 0
+        self.damage_cooldown = 0
+        self.lives = 3
     
     def triangle(self) -> list[pygame.Vector2]:
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
@@ -41,6 +44,7 @@ class Player(CircleShape):
 
     def update(self, dt: float) -> None:
         self.shot_cooldown -= dt
+        self.damage_cooldown -= dt
         keys = pygame.key.get_pressed()
 
         if keys[pygame.K_a]:
@@ -62,3 +66,9 @@ class Player(CircleShape):
         aiming = pygame.Vector2(0,1)
         rotated_direction = aiming.rotate(self.rotation)
         shot.velocity = rotated_direction * PLAYER_SHOOT_SPEED
+
+    def take_damage(self):
+        if self.damage_cooldown > 0:
+            return
+        self.damage_cooldown = PLAYER_COOLDOWN_BETWEEN_DAMAGE
+        self.lives -= 1
